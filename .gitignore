@@ -1,0 +1,20 @@
+# Ignore Virtual Environments
+venv/
+env/
+.env
+
+# Ignore Python Cache
+__pycache__/
+*.pyc
+
+# Ignore Massive Datasets (CRITICAL)
+Offroad_Segmentation_Training_Dataset/
+Offroad_Segmentation_testImages/
+
+# Ignore Massive SegFormer Model Weights (Over 100MB Git Limit!)
+best_unet_mitb4.pth
+baseline.pth
+auguented.pth
+
+# Do NOT ignore the final U-Net++ weights (It is 84MB, safe for standard GitHub!)
+# best_unet_plusplus00.pth (This line is a comment, the file will successfully push)
