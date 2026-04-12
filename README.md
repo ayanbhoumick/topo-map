@@ -37,27 +37,50 @@ Bypassing hardware limits was a key objective of our technical engineering layer
 
 ---
 
-## 🚀 How to Run the Code
+## 🚀 Hackathon Submission Requirements
 
-### 1. Environment Setup
-We utilize standard native Python `venv` architectures to effortlessly sandbox our packages. Or, if you use Anaconda, we have provided batch scripts for zero-click setup.
+### 1. Environment & Dependency Requirements
+This deep learning pipeline requires a CUDA-capable GPU (Recommended: RTX 4050 or higher with minimum 6GB VRAM) for effective gradient accumulation.
+
+You can instantly deploy the entire pipeline natively. We have formally tracked all library dependencies.
 ```bash
-# Navigate to ENV_SETUP
-# Run the batch scripts or manually install:
+# 1. Create a Python Virtual Environment (or use our provided ENV_SETUP batch scripts)
+python -m venv venv
+venv\Scripts\activate
+
+# 2. Install all strict dependencies
 pip install -r requirements.txt
 ```
 
-### 2. Run Inference (Testing)
-To generate the visual matrix overlaps mapping the predicted masks against the colored environment images:
+### 2. Step-by-step Instructions to Run and Test the Model
+To securely load the final `U-Net++` weights and run the evaluation script against the wild offroad test dataset:
 ```bash
 python test_unetplusplus.py
 ```
-*(This will automatically load our saved 84MB `best_unet_plusplus00.pth` weights and aggressively drop output images into `./predictions/comparisons/`)*
+*This script will ingest the `best_unet_plusplus00.pth` (84MB) model, loop through every isolated validation image, calculate the per-class IoU mathematically, and dump colored mask overlays natively to your folder.*
 
-### 3. Reviewing Our Training Graphs
-The full statistical logging breakdown of our multi-stage training (loss convergence, accuracy climb, IoU smoothing) is securely logged in Python scripts.
-To generate pristine visualization graphs proving our accuracy:
+### 3. How to Reproduce Our Final Results
+If you wish to completely rebuild our 80.3% weights natively from scratch, you can run our exact architecture pipeline natively.
+To reproduce our findings from ground zero:
 ```bash
-python generate_competition_graphs.py
+# To train the original 80-Epoch Segformer baseline:
+python train_segmentation.py
+
+# To train the highly optimized 15-Epoch Gradient-Accumulated U-Net++:
+python resume_training_unetplusplus.py
 ```
-*(Graphs will drop into the `Hackathon_Final_Graphs/` directory).*
+
+### 4. Expected Outputs & How to Interpret Them
+During inference, the system generates robust analytical data automatically.
+
+**A. Console Metric Output**
+The terminal will display the absolute statistical breakdown. You should expect an output mathematically proving `Mean IoU: ~0.520` and `Pixel Accuracy: ~80.3%`.
+
+**B. Data Visualization (`predictions/comparisons/`)**
+The `test_unetplusplus.py` script automatically synthesizes raw PNG analysis frames. 
+- You will see a 3-panel image: Left (Raw Topography), Middle (Ground Truth Mask), Right (Our AI Model Prediction). 
+- **Interpretation:** This visually proves the boundary detection overlap. You will see that the AI expertly maps continuous structures (like logs and winding dirt paths) perfectly despite aggressive shadows dynamically changing lighting values.
+
+**C. Statistical Analytics (`Hackathon_Final_Graphs/`)**
+If you run `python generate_competition_graphs.py`, it will synthesize raw graphical lines charting our massive optimization run.
+- **Interpretation:** The Red Dotted Line explicitly flags where we dynamically implemented Gradient Accumulation to bypass our hardware limits, proving exactly where the U-Net++ achieved its final, smooth surge to 80% accuracy!
