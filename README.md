@@ -1,55 +1,63 @@
-# TrailMind: Offroad Semantic Scene Segmentation
+# Unstructured Offroad Semantic Segmentation
+**Hackaccino Hackathon Submission**
 
-## Project Overview
-TrailMind is a state-of-the-art AI system designed to solve the challenge of semantic understanding in unstructured off-road environments. While modern autonomous vehicles excel on structured roads, differentiating between traversable ground clutter and dangerous rocks in off-road scenarios requires precise pixel-level understanding. 
+![Accuracy](https://img.shields.io/badge/Pixel_Accuracy-80.3%25-brightgreen)
+![IoU](https://img.shields.io/badge/Mean_IoU-0.520-blue)
+![Model](https://img.shields.io/badge/Architecture-U--Net%2B%2B%20(EfficientNet)-orange)
 
-This project trains a robust semantic segmentation model using a U-Net architecture augmented by a Mix Vision Transformer (SegFormer mit_b4) encoder to map off-road environments pixel-by-pixel. The model is trained on Duality AI’s synthetic digital twin desert datasets to classify 10 distinct off-road categories. 
+## 📌 Project Overview
+This repository contains our comprehensive deep learning pipeline for mapping unstructured offroad geographic topography. Unlike "cityscape" datasets that provide rigid geometric structures (e.g., straight roads and painted lanes), wild environments blur the visual boundaries between classes like *Dirt*, *Dry Grass*, and *Lush Bushes*. 
 
-## Tech Stack & Dependencies
-To run this project, you will need the following tools and frameworks:
-* **Languages:** Python
-* **Deep Learning Frameworks:** PyTorch & segmentation_models_pytorch (SMP)
-* **Vision Processing:** OpenCV, PIL, and torchvision.transforms
+To tackle this ambiguity, we architecturally iterated through State-of-the-Art Deep Learning models, eventually producing a highly optimized **U-Net++** capable of intelligently mapping unstructured offroad environments with **80.3% pixel-perfect accuracy**.
 
-## Environment Setup
-Please follow these steps to prepare the environment and dependencies required to test the model:
-1. Download the provided dataset to your local machine.
-2. Ensure you have Miniconda or Anaconda installed, and open an Anaconda Prompt window (or Terminal for Mac/Linux).
-3. Navigate to the `ENV_SETUP` subfolder in your project directory.
-4. Run the setup script to create the **"EDU"** environment:
-   * **Windows:** Run the `setup_env.bat` file.
-   * **Mac/Linux:** Create and run an equivalent `setup_env.sh` script.
+### 🔗 Official Dataset
+This project was trained using the proprietary Hackaccino Desert Segmentation dataset:
+[Falcon Duality Dataset Link](https://falcon.duality.ai/secure/documentation/hackathon-segmentation-desert?utm_source=hackathon&utm_medium=instructions&utm_campaign=Hackachino)
 
-## How to Run and Reproduce Results
-To train the model and test it against unseen images, follow these step-by-step instructions:
+---
 
-1. Open your Anaconda command prompt or terminal.
-2. Navigate to the directory containing the training and test scripts (`train.py` and `test.py`).
-3. Activate the environment by running:
-   ```bash
-   conda activate EDU
-   ```
-   *(Note: This matches the environment created in the setup phase.)*
-4. **To Train the Model:** Run the training command:
-   ```bash
-   python train.py
-   ```
-   *This script will train the model using the train and val images. All logs and model checkpoints will be saved locally to the `runs/` directory.*
-5. **To Test the Model:** Run the testing command:
-   ```bash
-   python test.py
-   ```
-   *This script will evaluate the model against novel test images from a separate desert location that the model hasn't seen during training.*
+## 🧠 Architectural Methodology (A/B Testing)
+We refused to randomly guess an architecture. We mathematically A/B tested two completely distinct paradigms of Computer Vision:
 
-## Expected Outputs & Interpretation
-When running the scripts, you can expect the following outputs:
-* **Performance Metrics:** The test script will output predictions, loss metrics, and an **IoU (Intersection over Union) score** to evaluate how accurately the model classified the pixels. 
-* **Loss Interpretation:** A lower training loss indicates better training, while a plateauing high loss indicates underfitting, and increasing loss indicates overfitting. 
-* **Inference Speed:** Expected inference speed should ideally be benchmarked at **< 50ms per image**.
-* **Visualizations:** You can view screenshots of correct versus misclassified objects in the output folders to evaluate failure cases. 
+1. **SegFormer (mit_b4) Vision Transformer:**
+   - Designed to leverage **Global Self-Attention** to map entire geographic contexts (e.g., matching a shadow to a physical tree trunk based on distance).
+   - *Result:* Reached `0.513` IoU. Exceptionally powerful, but mathematically heavy.
+2. **U-Net++ (EfficientNet-b4) Convolutional Network [WINNING MODEL]:**
+   - Designed utilizing dense skip connections to maximize local texture extraction (e.g., identifying the physical grain of rocks vs dirt).
+   - *Result:* Eclipsed the Transformer, maximizing our score at `0.5201` IoU and **80.3% Accuracy**.
 
-## Reviewer Access
-As per the Duality AI hackathon requirements, the following reviewers have been added as collaborators to this private GitHub repository:
-* Syed Muhammad Maaz (`Maazsyedm`)
-* Rebekah Bogdanoff (`rebekah-bogdanoff`)
-* Evan Goldman (`egold010`)
+---
+
+## ⚙️ Optimization & "Secret Sauce"
+Bypassing hardware limits was a key objective of our technical engineering layer:
+
+- **Gradient Accumulation (Effective Batching):** To stabilize math on massive models within standard laptop VRAM limits, we instituted `accumulation_steps=4`. This allowed us to natively simulate enterprise-grade batch sizes of 16 without triggering CUDA Memory failures.
+- **Hybrid Topography Loss:** We mathematically combined standard **CrossEntropy Loss** (for base texture classification) with **Multi-Class Dice Loss** (to strictly force the model to respect the physical boundary overlap of trees and logs). 
+- **Cosine Annealing (Learning Rate):** We utilized a cosine-wave curve to violently drop our learning rate at the exact optimal epoch, allowing the physical weights to gently lock into the lowest loss valley without bouncing out.
+
+---
+
+## 🚀 How to Run the Code
+
+### 1. Environment Setup
+We utilize standard native Python `venv` architectures to effortlessly sandbox our packages. Or, if you use Anaconda, we have provided batch scripts for zero-click setup.
+```bash
+# Navigate to ENV_SETUP
+# Run the batch scripts or manually install:
+pip install -r requirements.txt
+```
+
+### 2. Run Inference (Testing)
+To generate the visual matrix overlaps mapping the predicted masks against the colored environment images:
+```bash
+python test_unetplusplus.py
+```
+*(This will automatically load our saved 84MB `best_unet_plusplus00.pth` weights and aggressively drop output images into `./predictions/comparisons/`)*
+
+### 3. Reviewing Our Training Graphs
+The full statistical logging breakdown of our multi-stage training (loss convergence, accuracy climb, IoU smoothing) is securely logged in Python scripts.
+To generate pristine visualization graphs proving our accuracy:
+```bash
+python generate_competition_graphs.py
+```
+*(Graphs will drop into the `Hackathon_Final_Graphs/` directory).*
